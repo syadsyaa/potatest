@@ -5,7 +5,7 @@ async function start(page, name) {
   await byName(page, 'Mulai').click()
 }
 test.beforeEach(async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   await expect(byName(page, 'Mulai tantangan')).toBeVisible()
 })
 test('daily practice, persistence, history and reset', async ({ page }) => {
