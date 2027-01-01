@@ -10,8 +10,9 @@ test.beforeEach(async ({ page }) => {
 })
 test('daily practice, persistence, history and reset', async ({ page }) => {
   await page.evaluate(() => document.fonts.ready)
-  for (const selector of ['.brand img', '.hero img']) {
-    await expect.poll(() => page.locator(selector).evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
+  await expect(page.locator('.card img')).toHaveCount(3)
+  for (const image of await page.locator('.brand img, .hero img, .card img').all()) {
+    await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
   }
   await expect(page.locator('body')).toBeVisible()
   await page.screenshot({

@@ -279,8 +279,25 @@ main {
   border-color: #80506c;
   box-shadow: 0 4px #3317331c;
 }
+.card:nth-child(1) {
+  background: linear-gradient(145deg, #fff1c8, #fffefa 85%);
+}
+.card:nth-child(2) {
+  background: linear-gradient(145deg, #d6f7ec, #fffefa 85%);
+}
+.card:nth-child(3) {
+  background: linear-gradient(145deg, #ffe0e7, #fffefa 85%);
+}
+.card img {
+  width: 116px;
+  height: 116px;
+  object-fit: contain;
+}
+.card .arr {
+  align-self: flex-start;
+}
 .card h3 {
-  margin: 18px 0 7px;
+  margin: 10px 0 7px;
 }
 .card .sub {
   font-size: 14px;
@@ -625,15 +642,16 @@ select {
     gap: 12px;
   }
   .card {
-    padding: 18px 13px 18px 82px;
+    padding: 18px 46px 18px 102px;
+    min-height: 98px;
     border-radius: 18px;
   }
-  .card .art {
+  .card img {
     position: absolute;
-    left: 17px;
-    width: 46px;
-    height: 46px;
-    top: calc(50% - 24px);
+    left: 10px;
+    width: 80px;
+    height: 80px;
+    top: calc(50% - 40px);
   }
   .card .arr {
     position: absolute;
@@ -714,6 +732,9 @@ select {
   }
 }
 @media (max-width: 360px) {
+  .card {
+    padding-right: 10px;
+  }
   .card .arr {
     display: none;
   }

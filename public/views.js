@@ -86,7 +86,7 @@ export function home({ history, session }, summary) {
    .slice(1, 4)
    .map(
      (mode, i) => `<button class="card" data-action="start:${i + 1}">
- <span class="row">${art(mode.icon, i)}<span class="arr">${icon('arrow-up-right')}</span></span>
+ <span class="row"><img src="./assets/tato-${mode.mascot}.webp" alt=""><span class="arr">${icon('arrow-up-right')}</span></span>
  <h3>${mode.name}</h3><span class="sub">${mode.count} soal · ${mode.hint}</span></button>`,
    )
    .join('')}</div>

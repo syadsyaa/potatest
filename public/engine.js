@@ -3,18 +3,18 @@ import { questions, topics } from './questions.js'
 const ids = Object.keys(questions)
 export const modes = [
   { name: 'Tantangan Harian', count: 5 },
-  { name: 'Tes Kilat', count: 5, icon: 'zap', hint: 'Tanpa batas waktu' },
+  { name: 'Tes Kilat', count: 5, mascot: 'kilat', hint: 'Tanpa batas waktu' },
   {
     name: 'Cari Bug',
     count: 4,
-    icon: 'bug',
+    mascot: 'bug',
     hint: 'Perbaiki kode',
     pool: ids.filter((id) => questions[id].bug),
   },
   {
     name: 'Simulasi Ujian',
     count: 12,
-    icon: 'clipboard-check',
+    mascot: 'ujian',
     hint: 'Batas 15 menit',
     minutes: 15,
   },
