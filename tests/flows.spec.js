@@ -10,7 +10,9 @@ test.beforeEach(async ({ page }) => {
 })
 test('daily practice, persistence, history and reset', async ({ page }) => {
   await page.evaluate(() => document.fonts.ready)
-  await expect(page.locator('.hero img')).toHaveJSProperty('complete', true)
+  for (const selector of ['.brand img', '.hero img']) {
+    await expect.poll(() => page.locator(selector).evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
+  }
   await expect(page.locator('body')).toBeVisible()
   await page.screenshot({
     path: 'test-results/home-' + test.info().project.name + '.png',

@@ -7,6 +7,7 @@ const types = {
   css: 'text/css',
   js: 'text/javascript',
   png: 'image/png',
+  webp: 'image/webp',
   woff2: 'font/woff2',
   svg: 'image/svg+xml',
   txt: 'text/plain',

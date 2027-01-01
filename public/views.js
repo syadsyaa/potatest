@@ -31,7 +31,7 @@ export function header(page, summary) {
     ['progress', 'chart-no-axes-column', 'Progres'],
   ]
   return `<div class="wrap">
- <button class="brand" data-action="home"><img src="./assets/face.png" alt=""><b>Pota<span>Test</span></b></button>
+ <button class="brand" data-action="home"><img src="./assets/tato-sprout.png" alt=""><b>Pota<span>Test</span></b></button>
  <nav aria-label="Menu utama">${tabs.map(([id, image, title]) => `<button data-action="${id}" ${page === id ? 'aria-current="page" class="on"' : ''}>${icon(image)}${title}</button>`).join('')}</nav>
  <div class="legend">${button(icon('flame') + summary.streak + ' hari', 'progress', 'stat')}${button(icon('star') + summary.xp + ' XP', 'progress', 'stat')}</div></div>`
 }
@@ -76,7 +76,7 @@ export function home({ history, session }, summary) {
       ? 'Lihat hasil'
       : 'Mulai tantangan'
   return `<section class="hero">
- <img src="./assets/runner.png" alt="Tato membawa papan nilai">
+ <img src="./assets/tato-coding.webp" alt="Tato memakai headphone sambil menulis kode di laptop">
  <div class="eyebrow">${icon('calendar-days')}${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
  <h1>Tantangan <span>Harian</span></h1><p>${message}</p>
  <div class="legend">${button(label + arrow, action, 'btn yellow')}<span>${icon('clock-3')} ± 5 menit</span></div>
@@ -157,7 +157,7 @@ export function quiz(s) {
 export function result(s) {
   const { hits, total, percent, xp } = stats(s.items)
   return `<div class="quiz">${button(icon('arrow-left') + 'Beranda', 'home', 'link')}
- <section class="panel summary"><img src="./assets/face.png" alt="Tato"><p>${modes[s.mode].name} · ${date(s.done)}</p>
+ <section class="panel summary"><img src="./assets/tato-sprout.png" alt="Tato"><p>${modes[s.mode].name} · ${date(s.done)}</p>
  <h1>${hits} / ${total} benar</h1><p>${s.expired ? 'Waktu habis. ' : ''}Skor ${percent}% · +${xp} XP</p>
  <div class="legend">${button('Coba lagi', 'start:' + s.mode)}${button('Lihat progres' + arrow, 'progress', 'link')}</div></section>
  <h2>Pembahasan</h2>${s.items
