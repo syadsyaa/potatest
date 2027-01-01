@@ -10,6 +10,15 @@ import {
 import { key, empty, decode } from './storage.js'
 import * as views from './views.js'
 
+import { configured, connect, progressStore } from './cloud.js'
+import { account, dismissAccount, resolveConflict } from './account.js'
+
+let user, store
+const syncButton = document.createElement('button')
+syncButton.className = 'sync-state'
+syncButton.hidden = true
+syncButton.onclick = () => store.sync()
+document.querySelector('main').before(syncButton)
 const main = document.querySelector('main')
 const dialog = document.querySelector('dialog')
 const notice = document.querySelector('#notice')
@@ -40,6 +49,7 @@ function load() {
   }
 }
 function save() {
+  if (store) return store.save(state)
   if (!persistent) return
   try {
     localStorage.setItem(key, JSON.stringify(state))
@@ -50,7 +60,11 @@ function save() {
 function render(next, reviewIndex = 0) {
   page = next
   const summary = summarize(state.history)
-  document.querySelector('header').innerHTML = views.header(page, summary)
+  document.querySelector('header').innerHTML = views.header(
+    page,
+    summary,
+    configured ? (user ? 'Akun' : 'Masuk') : '',
+  )
   if (page === 'quiz') {
     main.innerHTML = views.quiz(state.session)
     updateClock()
@@ -58,11 +72,13 @@ function render(next, reviewIndex = 0) {
     main.innerHTML =
       (page === 'result'
         ? views.result(state.history[reviewIndex])
-        : views[page](state, summary)) +
+        : views[page](state, summary, Boolean(user))) +
       '<div class="foot">' +
-      (persistent
-        ? 'Progres tersimpan di browser ini.'
-        : 'Progres hanya tersedia selama halaman ini terbuka.') +
+      (user
+        ? 'Progres terhubung ke akun PotaTest.'
+        : persistent
+          ? 'Progres tersimpan di browser ini.'
+          : 'Progres hanya tersedia selama halaman ini terbuka.') +
       '</div>'
   }
   main.focus({ preventScroll: true })
@@ -157,6 +173,12 @@ document.addEventListener('click', (event) => {
   const [action, raw] = el.dataset.action.split(':')
   const value = Number(raw)
   switch (action) {
+    case 'account':
+      return account(user, store, state, (guest) => {
+        state = guest
+        save()
+        showState()
+      })
     case 'home':
     case 'bank':
     case 'progress':
@@ -167,7 +189,8 @@ document.addEventListener('click', (event) => {
     case 'start':
       return start(value)
     case 'reset':
-      return reset()
+      if (!user) reset()
+      return
     case 'submit':
       return submit()
   }
@@ -188,16 +211,78 @@ document.addEventListener('click', (event) => {
 })
 function restore() {
   load()
+  showState()
+}
+function showState() {
   dialog.close()
   if (!checkDeadline()) render(state.session ? 'quiz' : 'home')
 }
 window.addEventListener('storage', (event) => {
-  if (persistent && (event.key === key || event.key === null)) restore()
+  if (!user && persistent && (event.key === key || event.key === null))
+    restore()
 })
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && !checkDeadline()) updateClock()
+  if (!document.hidden && !checkDeadline()) {
+    updateClock()
+    store?.sync()
+  }
 })
-restore()
+async function init() {
+  if (!configured) return restore()
+  warn('Membuka PotaTest…')
+  try {
+    const callback = new URLSearchParams(location.search).has('code')
+    const failed =
+      new URLSearchParams(location.search).has('error') ||
+      location.hash.includes('error=')
+    user = await connect()
+    if (failed || callback) history.replaceState(null, '', location.pathname)
+    warn(
+      failed || (callback && !user)
+        ? 'Login dibatalkan atau gagal. Silakan coba lagi.'
+        : '',
+    )
+    if (!user) return restore()
+    syncButton.hidden = false
+    store = progressStore(
+      user.id,
+      (message) => {
+        syncButton.textContent = message
+      },
+      (progress) => {
+        dismissAccount()
+        state = progress
+        showState()
+      },
+      resolveConflict,
+    )
+    await store.start()
+    window.addEventListener('online', store.sync)
+    window.addEventListener('beforeunload', (event) => {
+      if (store.dirty) {
+        event.preventDefault()
+        event.returnValue = true
+      }
+    })
+    setInterval(store.sync, 30000)
+  } catch {
+    if (!user) {
+      if (location.search.includes('code=') || location.hash.includes('error='))
+        history.replaceState(null, '', location.pathname)
+      warn('Login tidak tersedia. Kamu dalam mode tamu.')
+      return restore()
+    }
+    warn(
+      'Progres akun belum bisa dimuat. Periksa koneksi agar data lama tetap aman.',
+    )
+    state = empty()
+    syncButton.hidden = true
+    main.innerHTML = '<button class="btn">Coba lagi</button>'
+    main.firstChild.onclick = () => location.reload()
+    document.querySelector('header').replaceChildren()
+  }
+}
+await init()
 setInterval(() => {
   if (state.session?.end && !checkDeadline()) updateClock()
 }, 500)

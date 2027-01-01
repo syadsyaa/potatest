@@ -24,7 +24,7 @@ const bar = (count, max) =>
 export const button = (label, action, cls = 'btn', disabled = false) =>
   `<button data-action="${action}" class="${cls}" ${disabled ? 'disabled' : ''}>${label}</button>`
 
-export function header(page, summary) {
+export function header(page, summary, account) {
   const tabs = [
     ['home', 'house', 'Beranda'],
     ['bank', 'library', 'Bank Soal'],
@@ -32,7 +32,7 @@ export function header(page, summary) {
   ]
   return `<div class="wrap">
  <button class="brand" data-action="home"><img src="./assets/tato-sprout.png" alt=""><b>Pota<span>Test</span></b></button>
- <nav aria-label="Menu utama">${tabs.map(([id, image, title]) => `<button data-action="${id}" ${page === id ? 'aria-current="page" class="on"' : ''}>${icon(image)}${title}</button>`).join('')}</nav>
+ <nav aria-label="Menu utama">${tabs.map(([id, image, title]) => `<button data-action="${id}" ${page === id ? 'aria-current="page" class="on"' : ''}>${icon(image)}${title}</button>`).join('')}${account ? button(account, 'account', 'account-btn') : ''}</nav>
  <div class="legend">${button(icon('flame') + summary.streak + ' hari', 'progress', 'stat')}${button(icon('star') + summary.xp + ' XP', 'progress', 'stat')}</div></div>`
 }
 function resume(s) {
@@ -168,7 +168,7 @@ export function result(s) {
    })
    .join('')}</div>`
 }
-export function progress({ session, history }, summary) {
+export function progress({ session, history }, summary, signedIn) {
   const rows = summary.byTopic
     .filter((r) => r.total)
     .sort((a, b) => a.hits / a.total - b.hits / b.total)
@@ -197,5 +197,5 @@ export function progress({ session, history }, summary) {
  }
  <h2 class="section">Riwayat tes</h2>
  ${attempts || `<div class="panel empty">Hasil pertamamu akan muncul di sini.<br>${button('Coba Tes Kilat', 'start:1')}</div>`}
- ${history.length || session ? button('Hapus progres lokal', 'reset', 'danger') : ''}`
+ ${!signedIn && (history.length || session) ? button('Hapus progres lokal', 'reset', 'danger') : ''}`
 }

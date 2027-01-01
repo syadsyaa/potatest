@@ -2,3 +2,8 @@ node_modules/
 playwright-report/
 test-results/
 .DS_Store
+
+/public/config.js
+/public/supabase.js
+.env*
+supabase/.temp/

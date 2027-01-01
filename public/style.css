@@ -814,3 +814,57 @@ summary:focus-visible {
     padding: 6px 10px;
   }
 }
+
+nav .account-btn {
+  height: auto;
+  padding: 8px 15px;
+  background: var(--plum);
+  color: #fff;
+  border-radius: 12px;
+}
+.account-panel {
+  width: 380px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.account-panel img {
+  margin-bottom: 10px;
+  object-fit: contain;
+}
+.account-panel button {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 14px;
+}
+.sync-state[hidden] {
+  display: none;
+}
+.sync-state:not([hidden]) {
+  display: block;
+  margin: 12px auto 0;
+  font-size: 13px;
+  color: var(--plum);
+  background: #fff0cf;
+  border-radius: 20px;
+  padding: 6px 14px;
+}
+@media (max-width: 950px) {
+  nav:has(.account-btn) {
+    gap: 9px;
+  }
+  nav:has(.account-btn) svg {
+    display: none;
+  }
+  nav .account-btn {
+    padding: 7px 10px;
+  }
+}
+@media (max-width: 380px) {
+  nav:has(.account-btn) {
+    gap: 4px;
+  }
+  nav:has(.account-btn) button {
+    font-size: 12px;
+  }
+}

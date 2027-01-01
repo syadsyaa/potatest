@@ -11,8 +11,12 @@ test.beforeEach(async ({ page }) => {
 test('daily practice, persistence, history and reset', async ({ page }) => {
   await page.evaluate(() => document.fonts.ready)
   await expect(page.locator('.card img')).toHaveCount(3)
-  for (const image of await page.locator('.brand img, .hero img, .card img').all()) {
-    await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
+  for (const image of await page
+    .locator('.brand img, .hero img, .card img')
+    .all()) {
+    await expect
+      .poll(() => image.evaluate((img) => img.naturalWidth))
+      .toBeGreaterThan(0)
   }
   await expect(page.locator('body')).toBeVisible()
   await page.screenshot({
@@ -125,4 +129,30 @@ test('exam submit keeps blanks and the latest choice in the review', async ({
   await expect(page.locator('details').first()).not.toContainText(
     'Jawabanmu · —',
   )
+})
+
+test('configured site offers only enabled providers and keeps guest mode available', async ({
+  page,
+}) => {
+  const signIn = byName(page, 'Masuk')
+  test.skip(!process.env.TEST_URL && !process.env.SUPABASE_URL, 'Guest-only build')
+  await expect(signIn).toBeVisible()
+  const settings = page.waitForResponse((r) =>
+    r.url().endsWith('/auth/v1/settings'),
+  )
+  await signIn.click()
+  const response = await settings
+  expect(response.ok()).toBe(true)
+  const { external } = await response.json()
+  const panel = page.getByRole('dialog')
+  await expect(panel).not.toContainText('Memeriksa pilihan')
+  for (const provider of ['Google', 'GitHub']) {
+    await expect(byName(page, 'Lanjut dengan ' + provider)).toHaveCount(
+      external[provider.toLowerCase()] ? 1 : 0,
+    )
+  }
+  if (!external.google && !external.github)
+    await expect(panel).toContainText('Login belum diaktifkan')
+  await byName(page, 'Tutup').click()
+  await expect(byName(page, 'Mulai tantangan')).toBeVisible()
 })

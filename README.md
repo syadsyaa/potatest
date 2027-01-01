@@ -13,15 +13,16 @@
 
 ## Run PotaTest
 
-Use Node.js 20 or newer. The app has no runtime dependencies.
+Use Node.js 22 or newer.
 
 ```sh
 git clone https://github.com/syadsyaa/potatest.git
 cd potatest
+npm ci
 npm start
 ```
 
-Open [localhost on port 4173](http://127.0.0.1:4173). The local server serves only [public/](public/). To host the app, publish that directory as static files over HTTP or HTTPS. No build or account is required.
+Open [localhost on port 4173](http://127.0.0.1:4173). The local server serves only [public/](public/). Run `npm run build` before publishing that directory. Without Supabase settings the app runs in guest mode.
 
 | Mode | Questions | Feedback |
 | --- | ---: | --- |
@@ -35,7 +36,9 @@ All modes draw from the same 16 questions. In practice, **Periksa** locks your a
 
 **Progres** shows accuracy across attempts, weakest topics first, and a history of completed sessions. Each correct answer earns 10 XP, including retries. Topic coverage counts each question only once. Finish a session on consecutive days to keep your streak.
 
-Progress and one active session stay in local storage for this browser and origin. To delete them, select **Progres → Hapus progres lokal**. Use the same browser and address to resume. The client contains the answer key and uses your device clock, so use this for self-assessment only.
+Guest progress and one active session stay in local storage for this browser and origin. To delete them, select **Progres → Hapus progres lokal**. Use the same browser and address to resume. The client contains the answer key and uses your device clock, so use this for self-assessment only.
+
+With [Supabase configured](SUPABASE.md), select **Masuk** to sign in with an enabled Google or GitHub account. **Akun → Salin progres tamu ke akun** copies guest progress into an empty account. Wait for **Tersimpan di akun** before switching devices. Select **Akun → Keluar dari akun** to return to guest mode.
 
 ## Quick test
 
