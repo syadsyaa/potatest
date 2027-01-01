@@ -868,3 +868,6 @@ nav .account-btn {
     font-size: 12px;
   }
 }
+
+footer.foot { margin: 0 auto 24px; }
+footer.foot a { color: var(--plum); }
